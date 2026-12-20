@@ -1,6 +1,23 @@
+/*
+ * Copyright (C) 2023 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.example.reply.ui
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +59,10 @@ fun ReplyDetailsScreen(
     onBackPressed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    BackHandler {
+        onBackPressed()
+    }
+
     Box(modifier = modifier) {
         LazyColumn(
             contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
@@ -60,12 +81,17 @@ fun ReplyDetailsScreen(
                             top = dimensionResource(R.dimen.topbar_padding_vertical)
                         )
                 )
+
                 ReplyEmailDetailsCard(
                     email = replyUiState.currentSelectedEmail,
                     mailboxType = replyUiState.currentMailbox,
                     modifier = Modifier
                         .navigationBarsPadding()
-                        .padding(horizontal = dimensionResource(R.dimen.detail_card_outer_padding_horizontal))
+                        .padding(
+                            horizontal = dimensionResource(
+                                R.dimen.detail_card_outer_padding_horizontal
+                            )
+                        )
                 )
             }
         }
@@ -85,22 +111,38 @@ private fun ReplyDetailsScreenTopBar(
         IconButton(
             onClick = onBackButtonClicked,
             modifier = Modifier
-                .padding(horizontal = dimensionResource(R.dimen.detail_topbar_back_button_padding_horizontal))
-                .background(MaterialTheme.colorScheme.surface, shape = CircleShape),
+                .padding(
+                    horizontal = dimensionResource(
+                        R.dimen.detail_topbar_back_button_padding_horizontal
+                    )
+                )
+                .background(
+                    MaterialTheme.colorScheme.surface,
+                    shape = CircleShape
+                ),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(id = R.string.navigation_back)
+                contentDescription = stringResource(
+                    id = R.string.navigation_back
+                )
             )
         }
+
         Row(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(end = dimensionResource(R.dimen.detail_subject_padding_end))
+                .padding(
+                    end = dimensionResource(
+                        R.dimen.detail_subject_padding_end
+                    )
+                )
         ) {
             Text(
-                text = stringResource(replyUiState.currentSelectedEmail.subject),
+                text = stringResource(
+                    replyUiState.currentSelectedEmail.subject
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -115,37 +157,57 @@ private fun ReplyEmailDetailsCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+
     val displayToast = { text: String ->
-        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            context,
+            text,
+            Toast.LENGTH_SHORT
+        ).show()
     }
+
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.detail_card_inner_padding))
+                .padding(
+                    dimensionResource(R.dimen.detail_card_inner_padding)
+                )
         ) {
             DetailsScreenHeader(
                 email,
                 Modifier.fillMaxWidth()
             )
+
             Text(
                 text = stringResource(email.subject),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(
-                    top = dimensionResource(R.dimen.detail_content_padding_top),
-                    bottom = dimensionResource(R.dimen.detail_expanded_subject_body_spacing)
+                    top = dimensionResource(
+                        R.dimen.detail_content_padding_top
+                    ),
+                    bottom = dimensionResource(
+                        R.dimen.detail_expanded_subject_body_spacing
+                    )
                 ),
             )
+
             Text(
                 text = stringResource(email.body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            DetailsScreenButtonBar(mailboxType, displayToast)
+
+            DetailsScreenButtonBar(
+                mailboxType,
+                displayToast
+            )
         }
     }
 }
@@ -160,7 +222,9 @@ private fun DetailsScreenButtonBar(
         when (mailboxType) {
             MailboxType.Drafts ->
                 ActionButton(
-                    text = stringResource(id = R.string.continue_composing),
+                    text = stringResource(
+                        id = R.string.continue_composing
+                    ),
                     onButtonClicked = displayToast
                 )
 
@@ -169,17 +233,24 @@ private fun DetailsScreenButtonBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            vertical = dimensionResource(R.dimen.detail_button_bar_padding_vertical)
+                            vertical = dimensionResource(
+                                R.dimen.detail_button_bar_padding_vertical
+                            )
                         ),
                     horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.detail_button_bar_item_spacing)
+                        dimensionResource(
+                            R.dimen.detail_button_bar_item_spacing
+                        )
                     ),
                 ) {
                     ActionButton(
-                        text = stringResource(id = R.string.move_to_inbox),
+                        text = stringResource(
+                            id = R.string.move_to_inbox
+                        ),
                         onButtonClicked = displayToast,
                         modifier = Modifier.weight(1f)
                     )
+
                     ActionButton(
                         text = stringResource(id = R.string.delete),
                         onButtonClicked = displayToast,
@@ -193,10 +264,14 @@ private fun DetailsScreenButtonBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            vertical = dimensionResource(R.dimen.detail_button_bar_padding_vertical)
+                            vertical = dimensionResource(
+                                R.dimen.detail_button_bar_padding_vertical
+                            )
                         ),
                     horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(R.dimen.detail_button_bar_item_spacing)
+                        dimensionResource(
+                            R.dimen.detail_button_bar_item_spacing
+                        )
                     ),
                 ) {
                     ActionButton(
@@ -204,6 +279,7 @@ private fun DetailsScreenButtonBar(
                         onButtonClicked = displayToast,
                         modifier = Modifier.weight(1f)
                     )
+
                     ActionButton(
                         text = stringResource(id = R.string.reply_all),
                         onButtonClicked = displayToast,
@@ -215,22 +291,30 @@ private fun DetailsScreenButtonBar(
 }
 
 @Composable
-private fun DetailsScreenHeader(email: Email, modifier: Modifier = Modifier) {
+private fun DetailsScreenHeader(
+    email: Email,
+    modifier: Modifier = Modifier
+) {
     Row(modifier = modifier) {
         ReplyProfileImage(
             drawableResource = email.sender.avatar,
-            description = stringResource(email.sender.firstName) + " "
-                    + stringResource(email.sender.lastName),
+            description = stringResource(email.sender.firstName) + " " +
+                    stringResource(email.sender.lastName),
             modifier = Modifier.size(
                 dimensionResource(R.dimen.email_header_profile_size)
             )
         )
+
         Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(
-                    horizontal = dimensionResource(R.dimen.email_header_content_padding_horizontal),
-                    vertical = dimensionResource(R.dimen.email_header_content_padding_vertical)
+                    horizontal = dimensionResource(
+                        R.dimen.email_header_content_padding_horizontal
+                    ),
+                    vertical = dimensionResource(
+                        R.dimen.email_header_content_padding_vertical
+                    )
                 ),
             verticalArrangement = Arrangement.Center
         ) {
@@ -238,6 +322,7 @@ private fun DetailsScreenHeader(email: Email, modifier: Modifier = Modifier) {
                 text = stringResource(email.sender.firstName),
                 style = MaterialTheme.typography.labelMedium
             )
+
             Text(
                 text = stringResource(email.createdAt),
                 style = MaterialTheme.typography.labelMedium,
@@ -256,27 +341,33 @@ private fun ActionButton(
 ) {
     Box(modifier = modifier) {
         Button(
-            onClick = { onButtonClicked(text) },
+            onClick = {
+                onButtonClicked(text)
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = dimensionResource(R.dimen.detail_action_button_padding_vertical)),
+                .padding(
+                    vertical = dimensionResource(
+                        R.dimen.detail_action_button_padding_vertical
+                    )
+                ),
             colors = ButtonDefaults.buttonColors(
                 containerColor =
-                if (containIrreversibleAction) {
-                    MaterialTheme.colorScheme.onErrorContainer
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                }
+                    if (containIrreversibleAction) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    }
             )
         ) {
             Text(
                 text = text,
                 color =
-                if (containIrreversibleAction) {
-                    MaterialTheme.colorScheme.onError
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                    if (containIrreversibleAction) {
+                        MaterialTheme.colorScheme.onError
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
             )
         }
     }
