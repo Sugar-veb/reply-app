@@ -1,3 +1,4 @@
+
 /*
  * Copyright (C) 2023 The Android Open Source Project
  *
@@ -13,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.example.reply.ui
 
 import androidx.compose.foundation.background
@@ -81,13 +83,22 @@ fun ReplyHomeScreen(
             text = stringResource(id = R.string.tab_spam)
         )
     )
-    ReplyAppContent(
-        replyUiState = replyUiState,
-        onTabPressed = onTabPressed,
-        onEmailCardPressed = onEmailCardPressed,
-        navigationItemContentList = navigationItemContentList,
-        modifier = modifier
-    )
+
+    if (replyUiState.isShowingHomepage) {
+        ReplyAppContent(
+            replyUiState = replyUiState,
+            onTabPressed = onTabPressed,
+            onEmailCardPressed = onEmailCardPressed,
+            navigationItemContentList = navigationItemContentList,
+            modifier = modifier
+        )
+    } else {
+        ReplyDetailsScreen(
+            replyUiState = replyUiState,
+            onBackPressed = onDetailScreenBackPressed,
+            modifier = modifier
+        )
+    }
 }
 
 @Composable
@@ -100,13 +111,14 @@ private fun ReplyAppContent(
 ) {
     Box(modifier = modifier) {
         val navigationRailContentDescription = stringResource(R.string.navigation_rail)
+
         ReplyNavigationRail(
             currentTab = replyUiState.currentMailbox,
             onTabPressed = onTabPressed,
             navigationItemContentList = navigationItemContentList,
-            modifier = Modifier
-                .testTag(navigationRailContentDescription)
+            modifier = Modifier.testTag(navigationRailContentDescription)
         )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,18 +127,23 @@ private fun ReplyAppContent(
             ReplyListOnlyContent(
                 replyUiState = replyUiState,
                 onEmailCardPressed = onEmailCardPressed,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
                     .padding(
-                        horizontal = dimensionResource(R.dimen.email_list_only_horizontal_padding)
+                        horizontal = dimensionResource(
+                            R.dimen.email_list_only_horizontal_padding
+                        )
                     )
             )
-            val bottomNavigationContentDescription = stringResource(R.string.navigation_bottom)
+
+            val bottomNavigationContentDescription =
+                stringResource(R.string.navigation_bottom)
+
             ReplyBottomNavigationBar(
                 currentTab = replyUiState.currentMailbox,
                 onTabPressed = onTabPressed,
                 navigationItemContentList = navigationItemContentList,
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -143,7 +160,9 @@ private fun ReplyNavigationRail(
         for (navItem in navigationItemContentList) {
             NavigationRailItem(
                 selected = currentTab == navItem.mailboxType,
-                onClick = { onTabPressed(navItem.mailboxType) },
+                onClick = {
+                    onTabPressed(navItem.mailboxType)
+                },
                 icon = {
                     Icon(
                         imageVector = navItem.icon,
@@ -166,7 +185,9 @@ private fun ReplyBottomNavigationBar(
         for (navItem in navigationItemContentList) {
             NavigationBarItem(
                 selected = currentTab == navItem.mailboxType,
-                onClick = { onTabPressed(navItem.mailboxType) },
+                onClick = {
+                    onTabPressed(navItem.mailboxType)
+                },
                 icon = {
                     Icon(
                         imageVector = navItem.icon,
@@ -189,15 +210,20 @@ private fun NavigationDrawerContent(
         NavigationDrawerHeader(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.profile_image_padding)),
+                .padding(dimensionResource(R.dimen.profile_image_padding))
         )
+
         for (navItem in navigationItemContentList) {
             NavigationDrawerItem(
                 selected = selectedDestination == navItem.mailboxType,
                 label = {
                     Text(
                         text = navItem.text,
-                        modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.drawer_padding_header))
+                        modifier = Modifier.padding(
+                            horizontal = dimensionResource(
+                                R.dimen.drawer_padding_header
+                            )
+                        )
                     )
                 },
                 icon = {
@@ -209,7 +235,9 @@ private fun NavigationDrawerContent(
                 colors = NavigationDrawerItemDefaults.colors(
                     unselectedContainerColor = Color.Transparent
                 ),
-                onClick = { onTabPressed(navItem.mailboxType) }
+                onClick = {
+                    onTabPressed(navItem.mailboxType)
+                }
             )
         }
     }
@@ -224,11 +252,18 @@ private fun NavigationDrawerHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ReplyLogo(modifier = Modifier.size(dimensionResource(R.dimen.reply_logo_size)))
+        ReplyLogo(
+            modifier = Modifier.size(
+                dimensionResource(R.dimen.reply_logo_size)
+            )
+        )
+
         ReplyProfileImage(
             drawableResource = LocalAccountsDataProvider.defaultAccount.avatar,
             description = stringResource(id = R.string.profile),
-            modifier = Modifier.size(dimensionResource(R.dimen.profile_image_size))
+            modifier = Modifier.size(
+                dimensionResource(R.dimen.profile_image_size)
+            )
         )
     }
 }
