@@ -58,6 +58,7 @@ import com.example.reply.data.MailboxType
 import com.example.reply.data.local.LocalAccountsDataProvider
 import com.example.reply.ui.utils.ReplyContentType
 import com.example.reply.ui.utils.ReplyNavigationType
+import androidx.compose.ui.platform.testTag
 
 @Composable
 fun ReplyHomeScreen(
@@ -94,6 +95,9 @@ fun ReplyHomeScreen(
 
     if (navigationType == ReplyNavigationType.PERMANENT_NAVIGATION_DRAWER) {
         PermanentNavigationDrawer(
+            modifier = Modifier.testTag(
+                stringResource(R.string.navigation_drawer)
+            ),
             drawerContent = {
                 PermanentDrawerSheet(
                     Modifier.width(
@@ -210,7 +214,9 @@ private fun ReplyAppContent(
                     currentTab = replyUiState.currentMailbox,
                     onTabPressed = onTabPressed,
                     navigationItemContentList = navigationItemContentList,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(stringResource(R.string.navigation_bottom))
                 )
             }
         }
